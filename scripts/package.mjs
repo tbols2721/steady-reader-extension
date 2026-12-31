@@ -1,0 +1,12 @@
+import { cp, mkdir, rm, copyFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const destination = 'dist/steady-reader';
+await rm(destination,{recursive:true,force:true});
+await mkdir(destination,{recursive:true});
+for (const file of ['manifest.json','background.js','reader.html','reader.css','README.md','VERIFICATION.md','THIRD_PARTY.md']) await copyFile(file,path.join(destination,file));
+for (const folder of ['src','vendor']) await cp(folder,path.join(destination,folder),{recursive:true});
+await rm('dist/steady-reader.zip',{force:true});
+const result=spawnSync('python3',['-m','zipfile','-c','steady-reader.zip','steady-reader'],{cwd:'dist',stdio:'inherit'});
+if (result.status !== 0) throw new Error('ZIP creation failed. Python 3 is required for packaging.');
+console.log(`Load unpacked: ${path.resolve(destination)}\nArchive: ${path.resolve('dist/steady-reader.zip')}`);

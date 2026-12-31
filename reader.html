@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Steady Reader</title>
+  <link rel="stylesheet" href="reader.css">
+  <script src="vendor/purify.min.js" defer></script>
+  <script src="src/reader.js" type="module"></script>
+</head>
+<body>
+  <header class="toolbar"><span class="brand">Steady Reader</span><nav aria-label="Reader controls"><a id="original" target="_blank" rel="noopener noreferrer" hidden>Original article ↗</a><button id="tools-open" type="button" aria-haspopup="dialog">Tools</button><button id="settings-open" type="button">Settings</button></nav></header>
+  <main id="main"><section id="surface" tabindex="0" aria-label="Article reading area. Space, j, or l for next page; Shift Space, k, or h for previous page; g twice for first page; capital G for last page. Slash searches; question mark opens keyboard help." aria-busy="true"><article id="visible" aria-label="Current page"></article></section><p id="message" role="status">Preparing article…</p></main>
+  <footer><button id="previous" type="button" disabled>← Previous</button><div class="readout"><span id="progress" role="status" aria-live="polite" aria-atomic="true">Preparing pages…</span><span id="tool-status" role="status" aria-live="polite" aria-atomic="true"></span></div><button id="next" type="button" disabled>Next →</button></footer>
+  <dialog id="settings" aria-labelledby="settings-title"><form method="dialog"><div class="dialog-heading"><h2 id="settings-title">Reading settings</h2><button value="close" aria-label="Close settings">Close</button></div><label for="brightness">Text brightness <output id="brightness-value"></output></label><input id="brightness" type="range" min="75" max="125" step="5"><label for="fontSize">Font size <output id="fontSize-value"></output></label><input id="fontSize" type="range" min="16" max="30" step="1"><label for="lineHeight">Line spacing <output id="lineHeight-value"></output></label><input id="lineHeight" type="range" min="1.35" max="1.9" step="0.05"><label for="width">Column width <output id="width-value"></output></label><input id="width" type="range" min="48" max="100" step="2"><p>Settings save on this device. Focus the text to use page keys. Vim keys: j/l next, k/h previous, gg first, G last.</p><button id="reset" type="button">Restore defaults</button></form></dialog>
+  <dialog id="tools" aria-labelledby="tools-title">
+    <div class="dialog-heading"><h2 id="tools-title">Reader tools</h2><button type="button" data-close="tools" aria-label="Close reader tools">Close</button></div>
+    <div class="tool-menu"><button id="tools-search" type="button">Search article <kbd>/</kbd></button><button id="tools-outline" type="button">Table of contents <kbd>t</kbd></button><button id="tools-bookmarks" type="button">Bookmarks <kbd>m</kbd></button><button id="jump-back" type="button" disabled>Return to previous position <kbd>u</kbd></button><button id="jump-forward" type="button" disabled>Forward to next position <kbd>U</kbd></button><button id="tools-help" type="button">Keyboard help <kbd>?</kbd></button></div>
+    <p>On the source webpage, select text and choose “Read selected text in Steady Reader” from its context menu, or press Alt+Shift+S.</p>
+  </dialog>
+  <dialog id="search" aria-labelledby="search-title">
+    <div class="dialog-heading"><h2 id="search-title">Search article</h2><button type="button" data-close="search" aria-label="Close search">Close</button></div>
+    <label for="search-query">Find text</label><input id="search-query" type="search" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="search-count">
+    <p id="search-count" role="status" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="search-previous" type="button" disabled>Previous match</button><button id="search-next" type="button" disabled>Next match</button></div>
+    <p>Enter: next match. Shift+Enter: previous. After closing, n/N repeat the search and u returns to your previous position. Escape in the reading area clears highlights.</p>
+  </dialog>
+  <dialog id="outline" class="wide-dialog" aria-labelledby="outline-title">
+    <div class="dialog-heading"><h2 id="outline-title">Table of contents</h2><button id="outline-close" type="button" data-close="outline" aria-label="Close table of contents">Close</button></div>
+    <ol id="outline-list" class="entry-list"></ol>
+  </dialog>
+  <dialog id="bookmarks" class="wide-dialog" aria-labelledby="bookmarks-title">
+    <div class="dialog-heading"><h2 id="bookmarks-title">Article bookmarks</h2><button type="button" data-close="bookmarks" aria-label="Close bookmarks">Close</button></div>
+    <label for="bookmark-label">Bookmark name</label><input id="bookmark-label" type="text" maxlength="120" autocomplete="off"><button id="bookmark-save" type="button">Save current position</button>
+    <p id="bookmark-count" role="status" aria-live="polite"></p><ul id="bookmark-list" class="entry-list bookmark-list"></ul>
+  </dialog>
+  <dialog id="help" class="wide-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading"><h2 id="help-title">Keyboard reference</h2><button id="help-close" type="button" data-close="help" aria-label="Close keyboard help">Close</button></div>
+    <dl class="key-reference"><dt>Space / Page Down / → / j / l</dt><dd>Next page</dd><dt>Shift+Space / Page Up / ← / k / h</dt><dd>Previous page</dd><dt>Home / gg</dt><dd>First page; press gg within one second</dd><dt>End / G</dt><dd>Last page</dd><dt>/</dt><dd>Search the complete article</dd><dt>n / N</dt><dd>Next / previous search match</dd><dt>t</dt><dd>Table of contents</dd><dt>m</dt><dd>Save or open local bookmarks</dd><dt>u / U</dt><dd>Return / forward through section, search, and bookmark jumps</dd><dt>?</dt><dd>This keyboard reference</dd><dt>Escape</dt><dd>Close a dialog; in the reading area, clear search highlights</dd><dt>Alt+Shift+R / Alt+Shift+S</dt><dd>On the source webpage: read article / read selected text</dd></dl>
+    <p>Focus the text to use reader shortcuts. Inputs and links keep their own keys. Set browser shortcuts at chrome://extensions/shortcuts.</p>
+  </dialog>
+  <div id="measure" aria-hidden="true" inert></div>
+</body>
+</html>
