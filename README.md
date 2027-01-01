@@ -17,7 +17,7 @@ No build, npm installation, account, or server is required to use the extension.
 
 In the same clone folder, run `git pull --ff-only`, open `chrome://extensions`, and click **Reload** on the Steady Reader card. Reopen any expired reader tabs from the source article. Keep the same folder and Chrome profile to retain local settings, positions, and bookmarks. Do not remove and reinstall the extension just to update it. No build or copy step is needed.
 
-The [GitHub Releases](https://github.com/tbols2721/steady-reader-public/releases) page provides tested ZIP releases. The main-branch pipeline publishes a new release when the manifest, package and lockfile share a new version. Pull requests only test and package; previously published releases are not overwritten.
+The [GitHub Releases](https://github.com/tbols2721/steady-reader-extension/releases) page provides tested ZIP releases. The main-branch pipeline publishes a new release when the manifest, package and lockfile share a new version. Pull requests only test and package; previously published releases are not overwritten.
 
 ## Controls
 
@@ -92,6 +92,10 @@ Set `CHROME_PATH` if Chrome is not at `/usr/bin/google-chrome`. The integration 
 The optional selection test uses native X11 keyboard events because page-level Playwright events do not activate Chrome extension commands. It requires `python3`, `xwininfo`, `xprop`, and the system X11/XTest libraries. It targets only the temporary test browser’s window, identified by its process ID. The normal local and extension tests do not require these native input tools.
 
 [VERIFICATION.md](VERIFICATION.md) records the browser checks, timing method, results, and remaining verification limits. [THIRD_PARTY.md](THIRD_PARTY.md) identifies the bundled dependencies and licenses.
+
+## License
+
+The original Steady Reader project code is available under the [MIT License](LICENSE). Bundled third-party software remains under its own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md). The install ZIP includes the MIT license and the original vendor notices.
 
 ## Release security checks
 
