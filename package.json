@@ -1,6 +1,6 @@
 {
   "name": "steady-reader",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
-    "dompurify": "3.4.17"
+    "dompurify": "3.5.3"
   },
   "devDependencies": {
     "playwright": "1.65.0"

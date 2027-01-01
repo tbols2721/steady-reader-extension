@@ -92,3 +92,7 @@ Set `CHROME_PATH` if Chrome is not at `/usr/bin/google-chrome`. The integration 
 The optional selection test uses native X11 keyboard events because page-level Playwright events do not activate Chrome extension commands. It requires `python3`, `xwininfo`, `xprop`, and the system X11/XTest libraries. It targets only the temporary test browser’s window, identified by its process ID. The normal local and extension tests do not require these native input tools.
 
 [VERIFICATION.md](VERIFICATION.md) records the browser checks, timing method, results, and remaining verification limits. [THIRD_PARTY.md](THIRD_PARTY.md) identifies the bundled dependencies and licenses.
+
+## Release security checks
+
+Pull requests and pushes to `main` run a redacted Gitleaks scan of the tracked snapshot (not Git history), an npm advisory audit of the full lockfile, and CodeQL analysis of first-party JavaScript. High or critical advisories and high-severity or error-level static findings block publication. CI checks bundled libraries against locked packages. Browser checks still exercise the unpacked extension. Only a successful push on this repository’s current `main` can publish; existing release assets are not replaced.
