@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { serve } from '../scripts/serve.mjs';
 import { checkVimBindings } from './vim-browser.mjs';
@@ -101,6 +101,39 @@ try {
   assert.equal(s.metrics.turns.length,30);
   const measurements = s.metrics.turns.map(t=>t.domAndLayoutMs).sort((a,b)=>a-b);
   results.push({case:'prepared navigation',samples:measurements.length,p95DOMAndLayoutMs:measurements[Math.floor(measurements.length*.95)],maxDOMAndLayoutMs:measurements.at(-1),maxNextFrameProxyMs:Math.max(...s.metrics.turns.map(t=>t.nextFrameMs || 0)),preparationMs:s.metrics.preparationMs,pages:s.total,result:'PASS'});
+  // Read the installed local history without changing article/anchor/settings.
+  const snapshot = async () => {
+    const q=await state(reader);
+    return {current:q.current,anchor:q.anchor,text:q.text,settings:q.settings,visible:await reader.locator('#visible').innerText()};
+  };
+  const beforeHistory=await snapshot();
+  await reader.locator('#settings-open').click();
+  const historyLink=reader.locator('#history');
+  await historyLink.focus();
+  await context.setOffline(true);
+  try {
+    const [notes]=await Promise.all([context.waitForEvent('page'),historyLink.press('Enter')]);
+    await notes.waitForLoadState('domcontentloaded');
+    try {
+      assert.equal(notes.url(),extensionURL+'changelog.html');
+      assert.equal(await notes.locator('h1').innerText(),"What's new");
+      const ledger=JSON.parse(await readFile(path.resolve(process.env.EXTENSION_PATH||'.','changelog.json'),'utf8'));
+      assert.equal(ledger.releases[0].version,await notes.evaluate(()=>chrome.runtime.getManifest().version));
+      assert.equal(await notes.locator('section').count(),ledger.releases.length);
+      for (const row of ledger.releases) {
+        const section=notes.locator('section[data-version="'+row.version+'"]');
+        assert.equal(await section.locator('time').innerText(),row.date);
+        assert.deepEqual(await section.locator('li').allTextContents(),row.changes);
+      }
+      assert.equal(await notes.locator('script').count(),0);
+      await notes.setViewportSize({width:320,height:568});
+      await notes.locator('html').evaluate(e=>e.style.fontSize='200%');
+      assert.ok(await notes.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    } finally { await notes.close(); }
+  } finally { await context.setOffline(false); }
+  await reader.getByRole('button',{name:'Close settings'}).click();
+  assert.deepEqual(await snapshot(),beforeHistory);
+  results.push({case:'offline version history, keyboard link, enlarged narrow page, article and anchor preserved',result:'PASS'});
   const savedAnchor = s.anchor;
   await reader.mouse.move(600,400); await reader.mouse.wheel(0,1000);
   assert.equal((await state(reader)).current,30,'wheel does not turn a page');

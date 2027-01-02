@@ -67,3 +67,6 @@ kbd { font:inherit; color:var(--secondary); }
 #help > p { margin:16px 0 0; }
 @media(max-width:600px) { .toolbar { padding:0 12px; } nav { gap:10px; font-size:12px; } nav button { padding:8px; } .brand { font-size:11px; } main { padding:20px 20px 12px; } footer { padding:0 16px; gap:8px; } #previous, #next { min-width:0; padding:8px; } }
 @media(max-height:450px) { body { grid-template-rows:48px minmax(0,1fr) 48px; } main { padding-top:12px; padding-bottom:8px; } }
+
+#history { overflow-wrap: anywhere; white-space: normal; display: inline-flex; align-items: center; min-height: 44px; }
+#history:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

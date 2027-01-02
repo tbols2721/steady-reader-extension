@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Steady Reader",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Stationary, paginated green-on-black article reading. Local processing only.",
   "minimum_chrome_version": "120",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus"],

@@ -33,6 +33,10 @@ jobs:
           echo "CHROME_PATH=$browser" >> "$GITHUB_ENV"
       - name: Local browser and unit tests
         run: npm test
+      - name: Verify canonical history and publisher guards
+        run: |
+          python3 -B tests/changelog_test.py
+          python3 -B tests/release_test.py
       - name: Verify version and bundled dependency consistency
         run: |
           node -e 'const assert=require("node:assert/strict"); const v=require("./manifest.json").version; assert.match(v,/^[0-9]+\.[0-9]+\.[0-9]+$/); assert.equal(require("./package.json").version,v); assert.equal(require("./package-lock.json").version,v); assert.equal(require("./package-lock.json").packages[""].version,v);'
@@ -46,7 +50,7 @@ jobs:
           if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "$BASE_SHA:manifest.json"; then
             previous=$(git show "$BASE_SHA:manifest.json" | jq -r .version)
             current=$(jq -r .version manifest.json)
-            if ! git diff --quiet "$BASE_SHA" HEAD -- manifest.json background.js reader.html reader.css src/ vendor/; then
+            if ! git diff --quiet "$BASE_SHA" HEAD -- manifest.json background.js reader.html reader.css README.md VERIFICATION.md THIRD_PARTY.md LICENSE src/ vendor/ CHANGELOG.md changelog.json changelog.html changelog.css; then
               if [[ "$previous" == "$current" || "$(printf '%s\n%s\n' "$previous" "$current" | sort -V | tail -1)" != "$current" ]]; then
                 echo "::error::Runtime changes require a higher release version in manifest, package, and lockfile."
                 exit 1
@@ -64,6 +68,10 @@ jobs:
           EXTENSION_PATH=dist/steady-reader npm run test:extension
       - id: package
         run: echo "sha256=$(sha256sum dist/steady-reader.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Check release compatibility without write access
+        run: bash scripts/release.sh --check-only
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Save tested release archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -116,13 +124,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Verify the tested commit is still main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          local_sha="$(git rev-parse HEAD)"
+          actual_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          [[ "$local_sha" == "$GITHUB_SHA" && "$actual_sha" == "$GITHUB_SHA" ]]
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: steady-reader-package
@@ -131,27 +141,7 @@ jobs:
         env:
           EXPECTED: ${{ needs.reader.outputs.sha256 }}
         run: printf '%s  %s\n' "$EXPECTED" dist/steady-reader.zip | sha256sum --check
-      - name: Publish a new tested version only
+      - name: Verify and publish exact new release
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=$(jq -r '.version' manifest.json)
-          tag="v$version"
-          # Check existing releases by listing, so API failures cannot masquerade as absence.
-          releases=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
-          if jq -e --arg tag "$tag" 'any(.[][]; .tag_name == $tag)' <<<"$releases" >/dev/null; then
-            dest=$(mktemp -d)
-            gh release download "$tag" --pattern 'steady-reader.zip' --dir "$dest"
-            python3 .github/ci/compare-zip.py "$dest/steady-reader.zip" dist/steady-reader.zip
-            echo "$tag already has an identical payload. No existing asset or tag will be replaced."
-            exit 0
-          fi
-          tags=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/tags?per_page=100")
-          if jq -e --arg tag "$tag" 'any(.[][]; .name == $tag)' <<<"$tags" >/dev/null; then
-            echo "::error::Tag $tag already exists without a release; inspect before publishing."
-            exit 1
-          fi
-          python3 -m zipfile -t dist/steady-reader.zip
-          gh release create "$tag" dist/steady-reader.zip --target "$GITHUB_SHA" --title "Steady Reader $version" --generate-notes
+        run: bash scripts/release.sh

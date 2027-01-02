@@ -19,6 +19,10 @@ In the same clone folder, run `git pull --ff-only`, open `chrome://extensions`, 
 
 The [GitHub Releases](https://github.com/tbols2721/steady-reader-extension/releases) page provides tested ZIP releases. The main-branch pipeline publishes a new release when the manifest, package and lockfile share a new version. Pull requests only test and package; previously published releases are not overwritten.
 
+## Release history
+
+Open **Settings**, then **What’s new**. It opens a local offline tab showing the installed release and verified earlier notes. Close it to return to the same article and page. The repository [CHANGELOG.md](CHANGELOG.md) uses the same checked ledger.
+
 ## Controls
 
 Click the text to focus the reading area. Previous and Next buttons also return focus to it.
